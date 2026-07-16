@@ -32,7 +32,7 @@ Get clear, structured doctor guidance alongside the submitted media, original tr
 
 ## 🛠️ System Architecture & Workflow
 
-Dermalyze combines voice models, computer vision, and structured text generation into a single execution pipeline:
+Dermalyze separates concerns between frontend assets and the python backend engine:
 
 ```mermaid
 graph TD
@@ -43,10 +43,10 @@ graph TD
     E --> F[Interactive Dashboard View]
 ```
 
-1. **Speech-to-Text Transcription (`voice_of_the_patient.py`)**: Captures patient voice inputs using Python microphone recording tools (`pyaudio`, `speech_recognition`) and leverages the high-speed **Groq Whisper API** (`whisper-large-v3`) for accurate clinical descriptions.
-2. **Multimodal Analysis (`brain_of_the_doctor_groq.py`)**: Evaluates close-up photos or video frames coupled with the transcribed text using Groq's Vision Models (e.g., Llama 3 Vision). Generates detailed observations, possibilities to consider, and recommended next steps.
-3. **Realistic Voice Output (`voice_of_the_doctor.py`)**: Converts generated clinical guidance into a comforting, spoken MP3 format using the **Deepgram Text-to-Speech API** (`aura-2-thalia-en`). Automatically falls back to Google Text-to-Speech (`gTTS`) if no Deepgram API key is present.
-4. **FastAPI Web Service (`app.py`)**: Implements backend database controls saving history locally to `consultations.json`, exposes standard endpoints `/analyze`, `/api/consultations`, and renders modern responsive templates.
+1. **Speech-to-Text Transcription (`backend/src/voice_of_the_patient.py`)**: Captures patient voice inputs using Python microphone recording tools (`pyaudio`, `speech_recognition`) and leverages the high-speed **Groq Whisper API** (`whisper-large-v3`) for accurate clinical descriptions.
+2. **Multimodal Analysis (`backend/src/brain_of_the_doctor_groq.py`)**: Evaluates close-up photos or video frames coupled with the transcribed text using Groq's Vision Models (e.g., Llama 3 Vision). Generates detailed observations, possibilities to consider, and recommended next steps.
+3. **Realistic Voice Output (`backend/src/voice_of_the_doctor.py`)**: Converts generated clinical guidance into a comforting, spoken MP3 format using the **Deepgram Text-to-Speech API** (`aura-2-thalia-en`). Automatically falls back to Google Text-to-Speech (`gTTS`) if no Deepgram API key is present.
+4. **FastAPI Web Service (`backend/app.py`)**: Implements backend database controls saving history locally to `consultations.json`, exposes standard endpoints `/analyze`, `/api/consultations`, and serves modern templates from the peer `frontend` directory.
 
 ---
 
@@ -54,28 +54,31 @@ graph TD
 
 ```text
 Dermalyze/
-├── app.py                      # FastAPI web server entry point & API endpoints
-├── main.py                     # Alternative Gradio prototyping GUI
-├── pyproject.toml              # Python project metadata & requirements
-├── uv.lock                     # Locked dependencies (managed by uv)
+├── README.md                   # Project documentation & screenshots
 ├── .gitignore                  # Excluded local caches, secrets, and temp media
-├── .env                        # Local credentials (API keys)
-├── src/                        # Core system execution pipeline package
-│   ├── __init__.py
-│   ├── voice_of_the_patient.py # Audio recording and Whisper transcription logic
-│   ├── brain_of_the_doctor_groq.py # Groq Llama Vision reasoning logic
-│   ├── brain_of_the_doctor.py  # Alternative Anthropic/MiniMax compatibility module
-│   ├── voice_of_the_doctor.py  # Deepgram & gTTS audio generation
-│   └── free_text_to_speech.py  # Audio testing helper script
-├── templates/                  # Tailwind-styled frontend layout pages
+├── assets/                     # Global static assets
+│   └── screenshots/            # UI screenshots shown in the README
+├── frontend/                   # Frontend codebase
 │   ├── landing.html            # Main splash page
 │   ├── how-it-works.html       # Visual process description
 │   ├── consultation.html       # Multiphase session wizard
 │   ├── results.html            # Report summary & audio playback view
 │   ├── dashboard.html          # History cards list
-│   └── privacy.html            # Patient data protection policy
-└── assets/
-    └── screenshots/            # UI screenshots shown in the README
+│   ├── privacy.html            # Patient data protection policy
+│   └── index.html              # Custom dashboard layout
+└── backend/                    # Backend codebase
+    ├── app.py                  # FastAPI web server entry point & API endpoints
+    ├── main.py                 # Alternative Gradio prototyping GUI
+    ├── pyproject.toml          # Python project metadata & requirements
+    ├── uv.lock                 # Locked dependencies (managed by uv)
+    ├── .env                    # Local credentials (API keys)
+    └── src/                    # Core system execution pipeline package
+        ├── __init__.py
+        ├── voice_of_the_patient.py # Audio recording and Whisper transcription logic
+        ├── brain_of_the_doctor_groq.py # Groq Llama Vision reasoning logic
+        ├── brain_of_the_doctor.py  # Alternative Anthropic/MiniMax compatibility module
+        ├── voice_of_the_doctor.py  # Deepgram & gTTS audio generation
+        └── free_text_to_speech.py  # Audio testing helper script
 ```
 
 ---
@@ -99,15 +102,16 @@ Make sure `FFmpeg` (for audio processing) and `PortAudio` (for microphone input)
   ```
 
 ### 2. Install Project Dependencies
-We recommend using `uv` for fast virtual environment setup:
+We recommend using `uv` for fast virtual environment setup inside the backend folder:
 ```bash
-# Create environment and install dependencies
+# Navigate to backend and install dependencies
+cd backend
 uv sync
 ```
 *Note: If you do not have `uv` installed, you can set it up via `pip install uv` or run standard `python -m venv .venv` and activate it.*
 
 ### 3. Setup Environment Variables
-Create a `.env` file in the root folder of the project:
+Create a `.env` file in the `backend/` folder:
 ```env
 GROQ_API_KEY=your_groq_api_key_here
 DEEPGRAM_API_KEY=your_deepgram_api_key_here
@@ -122,15 +126,17 @@ DEEPGRAM_TTS_MODEL=aura-2-thalia-en
 
 ## 🏃 Running the Application
 
-To start the FastAPI web dashboard:
+To start the FastAPI web dashboard, run the following from the root directory:
 ```bash
-uv run python app.py
+# Start the FastAPI web service
+uv run --cwd backend python app.py
 ```
 Open your browser and navigate to **`http://127.0.0.1:7860`**.
 
 To launch the alternative Gradio development prototype:
 ```bash
-uv run python main.py
+# Start Gradio interface
+uv run --cwd backend python main.py
 ```
 This launches a quick testing interface on **`http://127.0.0.1:7860`** (or next available port).
 

@@ -18,10 +18,11 @@ from src.voice_of_the_doctor import convert_text_to_doctor_audio
 app = FastAPI(title="Dermalyze API")
 
 BASE_DIR = Path(__file__).resolve().parent
-MEDIA_DIR = BASE_DIR / "temp_media"
+PROJECT_ROOT = BASE_DIR.parent
+MEDIA_DIR = PROJECT_ROOT / "temp_media"
 MEDIA_DIR.mkdir(exist_ok=True)
 
-DB_PATH = BASE_DIR / "consultations.json"
+DB_PATH = PROJECT_ROOT / "consultations.json"
 
 # Read/Write helpers for JSON database
 def load_db():
@@ -48,7 +49,7 @@ def save_upload(upload_file: UploadFile, extension: str) -> Path:
 # ============ HTML TEMPLATE SERVING ============
 
 def serve_html_file(filename: str) -> HTMLResponse:
-    filepath = BASE_DIR / "templates" / filename
+    filepath = PROJECT_ROOT / "frontend" / filename
     if not filepath.exists():
         raise HTTPException(status_code=404, detail=f"{filename} not found")
     with filepath.open("r", encoding="utf-8") as file:

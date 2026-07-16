@@ -1,5 +1,5 @@
 # Environment & Secrets
-.env
+backend/.env
 
 # Virtual environment
 .venv/
@@ -38,6 +38,3 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
-
-# uv lock (optional — keep if you want reproducible builds)
-# uv.lock
