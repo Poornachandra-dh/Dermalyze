@@ -30,6 +30,14 @@ Get clear, structured doctor guidance alongside the submitted media, original tr
 
 ---
 
+## 🎥 Application Demo Video
+
+Click the preview image below to watch the interactive demonstration of the Dermalyze platform on Google Drive:
+
+[![Watch the Demo Video](assets/screenshots/01_landing_page.png)](https://drive.google.com/file/d/1Ck69S0Y9E2ZM9FH8vWqrtSnNQpLzhnan/view?usp=drive_link)
+
+---
+
 ## 🛠️ System Architecture & Workflow
 
 Dermalyze separates concerns between frontend assets and the python backend engine:
